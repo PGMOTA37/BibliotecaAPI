@@ -200,102 +200,134 @@ Os testes abaixo dependem deste estado inicial. Para repetir os testes, rode o s
 | 4 | 5 (Capitães da Areia) | 1 (Ana) | DEVOLVIDO |
 
 ## Executar os testes
-
-Todos os testes usam `curl`.
-
 ## Módulo Livro
 
-| # | Comando | Esperado |
-|---|---|---|
-| 1 | `curl -i http://localhost:3000/livros/1` | **200**, Dom Casmurro |
-| 2 | `curl -i http://localhost:3000/livros/999` | **404** |
-| 3 | `POST /livros` com `{"titulo":"Iracema","autor":"José de Alencar","isbn":"978-85-0000-007-3"}` | **201**, `id: 7`, `disponivel: true` |
-| 4 | `POST /livros` com `{}` | **400**, mensagens de validação |
-| 5 | `PUT /livros/7` com `{"titulo":"Iracema (edição revisada)"}` | **200**, título atualizado |
-| 6 | `DELETE /livros/1` | **409**, livro tem histórico de empréstimo |
-| 7 | `DELETE /livros/7` | **204**, sem corpo |
-| 8 | `DELETE /livros/999` | **404** |
-
-Exemplo completo de `POST` e `PUT`:
-
 ```bash
-curl -i -X POST http://localhost:3000/livros \
-  -H "Content-Type: application/json" \
-  -d '{"titulo":"Iracema","autor":"José de Alencar","isbn":"978-85-0000-007-3"}'
+echo; echo "== L1: GET /livros/1 (esperado: 200, Dom Casmurro)"
+curl -i -s http://localhost:3000/livros/1
 
-curl -i -X PUT http://localhost:3000/livros/7 \
-  -H "Content-Type: application/json" \
-  -d '{"titulo":"Iracema (edição revisada)"}'
+echo; echo; echo "== L2: GET /livros/999 (esperado: 404)"
+curl -i -s http://localhost:3000/livros/999
+
+echo; echo; echo "== L3: POST /livros (esperado: 201, id 7, disponivel true)"
+curl -i -s -X POST http://localhost:3000/livros -H "Content-Type: application/json" -d '{"titulo":"Iracema","autor":"José de Alencar","isbn":"978-85-0000-007-3"}'
+
+echo; echo; echo "== L4: POST /livros com corpo vazio (esperado: 400, mensagens de validação)"
+curl -i -s -X POST http://localhost:3000/livros -H "Content-Type: application/json" -d '{}'
+
+echo; echo; echo "== L5: PUT /livros/7 (esperado: 200, título atualizado)"
+curl -i -s -X PUT http://localhost:3000/livros/7 -H "Content-Type: application/json" -d '{"titulo":"Iracema (edição revisada)"}'
+
+echo; echo; echo "== L6: DELETE /livros/1 (esperado: 409, livro tem histórico de empréstimo)"
+curl -i -s -X DELETE http://localhost:3000/livros/1
+
+echo; echo; echo "== L7: DELETE /livros/7 (esperado: 204, sem corpo)"
+curl -i -s -X DELETE http://localhost:3000/livros/7
+
+echo; echo; echo "== L8: DELETE /livros/999 (esperado: 404)"
+curl -i -s -X DELETE http://localhost:3000/livros/999
+echo
 ```
+
+---
 
 ## Módulo Leitor
 
-| # | Comando | Esperado |
-|---|---|---|
-| 1 | `POST /leitores` com `{"nome":"Eva Costa","email":"eva@example.com","cpf":"55555555555"}` | **201**, `id: 5`, `ativo: true` |
-| 2 | `POST /leitores` com o mesmo e-mail (`eva@example.com`) e outro CPF | **409** |
-| 3 | `POST /leitores` com o mesmo CPF (`55555555555`) e outro e-mail | **409** |
-| 4 | `POST /leitores` com `"cpf":"123"` | **400**, "o cpf deve conter 11 dígitos" |
-| 5 | `GET /leitores/5` | **200** |
-| 6 | `GET /leitores/999` | **404** |
-| 7 | `PUT /leitores/5` com `{"nome":"Eva Costa Lima"}` | **200**, nome atualizado, e-mail e CPF intactos |
-| 8 | `PUT /leitores/5` com `{"email":"ana.souza@example.com"}` | **409** |
-| 9 | `DELETE /leitores/1` | **409**, tem empréstimo ATIVO |
-| 10 | `DELETE /leitores/5` | **200**, `ativo: false` |
-| 11 | `GET /leitores/5` | **200**, o registro continua existindo com `ativo: false` |
-
-Exemplo completo de `POST`:
-
 ```bash
-curl -i -X POST http://localhost:3000/leitores \
-  -H "Content-Type: application/json" \
-  -d '{"nome":"Eva Costa","email":"eva@example.com","cpf":"55555555555"}'
+echo; echo "== R1: POST /leitores (esperado: 201, id 5, ativo true)"
+curl -i -s -X POST http://localhost:3000/leitores -H "Content-Type: application/json" -d '{"nome":"Eva Costa","email":"eva@example.com","cpf":"55555555555"}'
+
+echo; echo; echo "== R2: POST com e-mail repetido e outro CPF (esperado: 409)"
+curl -i -s -X POST http://localhost:3000/leitores -H "Content-Type: application/json" -d '{"nome":"Outra Eva","email":"eva@example.com","cpf":"66666666666"}'
+
+echo; echo; echo "== R3: POST com CPF repetido e outro e-mail (esperado: 409)"
+curl -i -s -X POST http://localhost:3000/leitores -H "Content-Type: application/json" -d '{"nome":"Outra Eva","email":"outra@example.com","cpf":"55555555555"}'
+
+echo; echo; echo "== R4: POST com CPF de 3 dígitos (esperado: 400, o cpf deve conter 11 dígitos)"
+curl -i -s -X POST http://localhost:3000/leitores -H "Content-Type: application/json" -d '{"nome":"Teste","email":"teste@example.com","cpf":"123"}'
+
+echo; echo; echo "== R5: GET /leitores/5 (esperado: 200)"
+curl -i -s http://localhost:3000/leitores/5
+
+echo; echo; echo "== R6: GET /leitores/999 (esperado: 404)"
+curl -i -s http://localhost:3000/leitores/999
+
+echo; echo; echo "== R7: PUT /leitores/5 só o nome (esperado: 200, e-mail e CPF intactos)"
+curl -i -s -X PUT http://localhost:3000/leitores/5 -H "Content-Type: application/json" -d '{"nome":"Eva Costa Lima"}'
+
+echo; echo; echo "== R8: PUT /leitores/5 com e-mail da Ana (esperado: 409)"
+curl -i -s -X PUT http://localhost:3000/leitores/5 -H "Content-Type: application/json" -d '{"email":"ana.souza@example.com"}'
+
+echo; echo; echo "== R9: DELETE /leitores/1 (esperado: 409, tem empréstimo ATIVO)"
+curl -i -s -X DELETE http://localhost:3000/leitores/1
+
+echo; echo; echo "== R10: DELETE /leitores/5 (esperado: 200, ativo false)"
+curl -i -s -X DELETE http://localhost:3000/leitores/5
+
+echo; echo; echo "== R11: GET /leitores/5 (esperado: 200, registro continua existindo com ativo false)"
+curl -i -s http://localhost:3000/leitores/5
+echo
 ```
+
+---
 
 ## Módulo Empréstimo
 
-### Consultas
-
-| # | Comando | Esperado |
-|---|---|---|
-| 1 | `curl -i http://localhost:3000/emprestimos` | **200**, 4 empréstimos |
-| 2 | `curl -i http://localhost:3000/emprestimos/1` | **200** |
-| 3 | `curl -i http://localhost:3000/emprestimos/999` | **404** |
-
-### Criação: casos que devem falhar
-
-| # | Corpo enviado em `POST /emprestimos` | Esperado |
-|---|---|---|
-| 4 | `{"livro_id":3,"leitor_id":2}` (livro indisponível) | **409** |
-| 5 | `{"livro_id":1,"leitor_id":4}` (leitor inativo) | **409** |
-| 6 | `{"livro_id":999,"leitor_id":1}` (livro inexistente) | **404** |
-| 7 | `{"livro_id":1,"leitor_id":999}` (leitor inexistente) | **404** |
-| 8 | `{"livro_id":"abc"}` (corpo inválido) | **400** | |
-
-Os campos usam underscore (`livro_id`, `leitor_id`):
+### Consultas e casos que devem falhar
 
 ```bash
-curl -i -X POST http://localhost:3000/emprestimos \
-  -H "Content-Type: application/json" \
-  -d '{"livro_id":3,"leitor_id":2}'
+echo; echo "== E1: GET /emprestimos (esperado: 200, 4 empréstimos)"
+curl -i -s http://localhost:3000/emprestimos
+
+echo; echo; echo "== E2: GET /emprestimos/1 (esperado: 200)"
+curl -i -s http://localhost:3000/emprestimos/1
+
+echo; echo; echo "== E3: GET /emprestimos/999 (esperado: 404)"
+curl -i -s http://localhost:3000/emprestimos/999
+
+echo; echo; echo "== E4: livro indisponível (esperado: 409)"
+curl -i -s -X POST http://localhost:3000/emprestimos -H "Content-Type: application/json" -d '{"livro_id":3,"leitor_id":2}'
+
+echo; echo; echo "== E5: leitor inativo (esperado: 409)"
+curl -i -s -X POST http://localhost:3000/emprestimos -H "Content-Type: application/json" -d '{"livro_id":1,"leitor_id":4}'
+
+echo; echo; echo "== E6: livro inexistente (esperado: 404)"
+curl -i -s -X POST http://localhost:3000/emprestimos -H "Content-Type: application/json" -d '{"livro_id":999,"leitor_id":1}'
+
+echo; echo; echo "== E7: leitor inexistente (esperado: 404)"
+curl -i -s -X POST http://localhost:3000/emprestimos -H "Content-Type: application/json" -d '{"livro_id":1,"leitor_id":999}'
+
+echo; echo; echo "== E8: corpo inválido (esperado: 400)"
+curl -i -s -X POST http://localhost:3000/emprestimos -H "Content-Type: application/json" -d '{"livro_id":"abc"}'
+echo
 ```
 
 ### Fluxo completo: empréstimo e devolução
 
-Executar na ordem
-
-| # | Comando | Esperado |
-|---|---|---|
-| 9 | `POST /emprestimos` com `{"livro_id":1,"leitor_id":1}` | **201**, `id: 5`, `status: "ATIVO"`, `data_devolucao: null` |
-| 10 | `GET /livros/1` | **200**, `disponivel: false` |
-| 11 | `PUT /emprestimos/5/devolucao` | **200**, `status: "DEVOLVIDO"`, `data_devolucao` preenchida |
-| 12 | `GET /livros/1` | **200**, `disponivel: true` |
-| 13 | `PUT /emprestimos/5/devolucao` (repetido) | **409** |
-| 14 | `PUT /emprestimos/999/devolucao` | **404** |
+Cole o bloco inteiro, na ordem:
 
 ```bash
-curl -i -X PUT http://localhost:3000/emprestimos/5/devolucao
+echo; echo "== E9: POST /emprestimos (esperado: 201, id 5, status ATIVO, data_devolucao null)"
+curl -i -s -X POST http://localhost:3000/emprestimos -H "Content-Type: application/json" -d '{"livro_id":1,"leitor_id":1}'
+
+echo; echo; echo "== E10: GET /livros/1 (esperado: 200, disponivel false)"
+curl -i -s http://localhost:3000/livros/1
+
+echo; echo; echo "== E11: PUT /emprestimos/5/devolucao (esperado: 200, status DEVOLVIDO, data_devolucao preenchida)"
+curl -i -s -X PUT http://localhost:3000/emprestimos/5/devolucao
+
+echo; echo; echo "== E12: GET /livros/1 (esperado: 200, disponivel true)"
+curl -i -s http://localhost:3000/livros/1
+
+echo; echo; echo "== E13: PUT /emprestimos/5/devolucao de novo (esperado: 409)"
+curl -i -s -X PUT http://localhost:3000/emprestimos/5/devolucao
+
+echo; echo; echo "== E14: PUT /emprestimos/999/devolucao (esperado: 404)"
+curl -i -s -X PUT http://localhost:3000/emprestimos/999/devolucao
+echo
 ```
+
+---
 
 ## Encerrando
 
