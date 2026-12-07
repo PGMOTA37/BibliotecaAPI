@@ -204,8 +204,6 @@ Os testes abaixo dependem deste estado inicial. Para repetir os testes, rode o s
 
 ## Teste 1 – Buscar livro existente
 
-**Para que serve:** confirma que o `GET /livros/:id` devolve o livro certo.
-
 **Esperado:** 200 e o livro Dom Casmurro.
 
 ```bash
@@ -223,8 +221,6 @@ HTTP 200
 
 ## Teste 2 – Buscar livro inexistente
 
-**Para que serve:** garante a regra 8 (buscar algo que não existe retorna 404).
-
 **Esperado:** 404.
 
 ```bash
@@ -241,8 +237,6 @@ HTTP 404
 ---
 
 ## Teste 3 – Cadastrar livro
-
-**Para que serve:** confirma que o livro é criado e que `disponivel` nasce `true` sem o cliente informar.
 
 **Esperado:** 201, `id: 7` e `disponivel: true`.
 
@@ -263,8 +257,6 @@ HTTP 201
 
 ## Teste 4 – Validação de entrada
 
-**Para que serve:** garante que o DTO barra dados inválidos antes de chegar ao banco.
-
 **Esperado:** 400 com mensagens de validação.
 
 ```bash
@@ -283,8 +275,6 @@ HTTP 400
 ---
 
 ## Teste 5 – Atualizar livro
-
-**Para que serve:** confirma que o `PUT` altera só os campos enviados e mantém os demais.
 
 **Esperado:** 200 e título atualizado, com autor e ISBN intactos.
 
@@ -305,8 +295,6 @@ HTTP 200
 
 ## Teste 6 – Remover livro com histórico de empréstimo
 
-**Para que serve:** garante a regra 6 (o histórico de empréstimos depende do livro).
-
 **Esperado:** 409.
 
 O livro 1 já tem um empréstimo no seed, então não precisa de preparação.
@@ -325,8 +313,6 @@ HTTP 409
 ---
 
 ## Teste 7 – Remover livro sem histórico
-
-**Para que serve:** confirma que um livro sem empréstimos pode ser apagado de verdade.
 
 **Esperado:** 204, sem corpo. Depois, o livro 7 deixa de existir (404).
 
@@ -356,8 +342,6 @@ HTTP 404
 
 ## Teste 8 – Remover livro inexistente
 
-**Para que serve:** garante o 404 também no `DELETE`.
-
 **Esperado:** 404.
 
 ```bash
@@ -374,8 +358,6 @@ HTTP 404
 ---
 
 ## Teste 9 – Id inválido
-
-**Para que serve:** confirma que o `ParseIntPipe` recusa um id que não é número.
 
 **Esperado:** 400.
 
@@ -396,8 +378,6 @@ HTTP 400
 
 ## Teste 10 – Cadastrar leitor
 
-**Para que serve:** confirma que o leitor é criado e que `ativo` nasce `true`.
-
 **Esperado:** 201, `id: 5` e `ativo: true`.
 
 ```bash
@@ -416,8 +396,6 @@ HTTP 201
 ---
 
 ## Teste 11 – E-mail duplicado
-
-**Para que serve:** garante a regra 9 para o e-mail (o CPF é diferente, então o conflito é só do e-mail).
 
 **Esperado:** 409.
 
@@ -438,8 +416,6 @@ HTTP 409
 
 ## Teste 12 – CPF duplicado
 
-**Para que serve:** garante a regra 9 para o CPF (o e-mail é diferente, então o conflito é só do CPF).
-
 **Esperado:** 409.
 
 ```bash
@@ -458,8 +434,6 @@ HTTP 409
 ---
 
 ## Teste 13 – CPF inválido
-
-**Para que serve:** confirma que o CPF precisa ter exatamente 11 dígitos.
 
 **Esperado:** 400 com a mensagem "o cpf deve conter 11 dígitos".
 
@@ -480,8 +454,6 @@ HTTP 400
 
 ## Teste 14 – Buscar leitor existente
 
-**Para que serve:** confirma que o `GET /leitores/:id` devolve o leitor cadastrado no teste 10.
-
 **Esperado:** 200.
 
 ```bash
@@ -499,8 +471,6 @@ HTTP 200
 
 ## Teste 15 – Buscar leitor inexistente
 
-**Para que serve:** garante a regra 8 para leitores.
-
 **Esperado:** 404.
 
 ```bash
@@ -517,8 +487,6 @@ HTTP 404
 ---
 
 ## Teste 16 – Atualizar leitor
-
-**Para que serve:** confirma que o `PUT` altera só o campo enviado.
 
 **Esperado:** 200, nome atualizado, e-mail e CPF intactos.
 
@@ -539,8 +507,6 @@ HTTP 200
 
 ## Teste 17 – Atualizar com e-mail de outro leitor
 
-**Para que serve:** garante que a regra 9 também vale no `PUT` (o e-mail da Ana já existe).
-
 **Esperado:** 409.
 
 ```bash
@@ -560,8 +526,6 @@ HTTP 409
 
 ## Teste 18 – Inativar leitor com empréstimo ativo
 
-**Para que serve:** garante a regra 7 (não inativar quem ainda está com um livro).
-
 **Esperado:** 409.
 
 A Ana (leitor 1) tem o empréstimo 1 `ATIVO` no seed.
@@ -580,8 +544,6 @@ HTTP 409
 ---
 
 ## Teste 19 – Inativar leitor
-
-**Para que serve:** confirma que o `DELETE` inativa, e não apaga o registro.
 
 **Esperado:** 200 e `ativo: false`. Na conferência, o leitor continua existindo.
 
@@ -613,8 +575,6 @@ HTTP 200
 
 ## Teste 20 – Listar empréstimos
 
-**Para que serve:** confirma que a lista traz os 4 empréstimos do seed, já com o livro e o leitor completos.
-
 **Esperado:** 200 e 4 empréstimos (2 `ATIVO` e 2 `DEVOLVIDO`).
 
 ```bash
@@ -631,8 +591,6 @@ HTTP 200
 ---
 
 ## Teste 21 – Buscar empréstimo existente
-
-**Para que serve:** confirma que o `GET /emprestimos/:id` traz livro e leitor.
 
 **Esperado:** 200.
 
@@ -651,8 +609,6 @@ HTTP 200
 
 ## Teste 22 – Buscar empréstimo inexistente
 
-**Para que serve:** garante a regra 8 para empréstimos.
-
 **Esperado:** 404.
 
 ```bash
@@ -669,8 +625,6 @@ HTTP 404
 ---
 
 ## Teste 23 – Emprestar livro indisponível
-
-**Para que serve:** garante a regra 1.
 
 **Esperado:** 409.
 
@@ -693,8 +647,6 @@ HTTP 409
 
 ## Teste 24 – Leitor inativo
 
-**Para que serve:** garante a regra 10 (leitor inativo não pega livro).
-
 **Esperado:** 409.
 
 O Diego (leitor 4) está inativo no seed.
@@ -716,8 +668,6 @@ HTTP 409
 
 ## Teste 25 – Livro que não existe
 
-**Para que serve:** garante a regra 5 para o livro.
-
 **Esperado:** 404.
 
 ```bash
@@ -736,8 +686,6 @@ HTTP 404
 ---
 
 ## Teste 26 – Leitor que não existe
-
-**Para que serve:** garante a regra 5 para o leitor (era um bug antigo: retornava 409 em vez de 404).
 
 **Esperado:** 404.
 
@@ -758,8 +706,6 @@ HTTP 404
 
 ## Teste 27 – Corpo inválido
 
-**Para que serve:** confirma que os campos `livro_id` e `leitor_id` são obrigatórios e numéricos.
-
 **Esperado:** 400.
 
 ```bash
@@ -778,8 +724,6 @@ HTTP 400
 ---
 
 ## Teste 28 – Criar empréstimo
-
-**Para que serve:** confirma o caminho feliz e as regras 2 (livro fica indisponível) e 5.
 
 **Esperado:** 201, `id: 5`, `status: "ATIVO"`, `data_devolucao: null` e livro com `disponivel: false`.
 
@@ -805,8 +749,6 @@ HTTP 200
 
 ## Teste 29 – Devolver livro
 
-**Para que serve:** garante a regra 3 (devolução libera o livro, grava a data e muda o status).
-
 **Esperado:** 200, status `DEVOLVIDO`, `data_devolucao` preenchida e livro com `disponivel: true`.
 
 ```bash
@@ -829,8 +771,6 @@ HTTP 200
 
 ## Teste 30 – Devolver duas vezes
 
-**Para que serve:** garante a regra 4.
-
 **Esperado:** 409.
 
 ```bash
@@ -847,8 +787,6 @@ HTTP 409
 ---
 
 ## Teste 31 – Devolver empréstimo inexistente
-
-**Para que serve:** garante o 404 na rota de devolução.
 
 **Esperado:** 404.
 
